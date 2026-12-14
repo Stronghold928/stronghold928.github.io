@@ -3,19 +3,17 @@ import LogoMark from './LogoMark.astro';
 import Wordmark from './Wordmark.astro';
 import { services, landingPages } from '../data/services';
 import { commercialServices } from '../data/commercial';
-import { serviceAreas } from '../data/service-areas';
 
+// Design, Contact and Service Areas live in the footer. The phone and quote
+// button in the bar cover Contact.
 const otherLinks = [
   { href: '/projects/', label: 'Projects' },
-  { href: '/design/', label: 'Design' },
   { href: '/about/', label: 'About' },
-  { href: '/contact/', label: 'Contact' },
 ];
 
 const currentPath = Astro.url.pathname;
 const isServicesActive = currentPath.startsWith('/services');
 const isCommercialActive = currentPath.startsWith('/commercial');
-const isAreasActive = currentPath.startsWith('/service-areas');
 ---
 
 <header class="nav-header">
@@ -26,7 +24,17 @@ const isAreasActive = currentPath.startsWith('/service-areas');
     </a>
 
     <ul class="nav-links" id="nav-links">
-      <!-- Services dropdown -->
+      <!-- Bold "Services" heads the Residential and Commercial dropdowns. -->
+      <li class="nav-item nav-item--label">
+        <a
+          href="/services/"
+          class={`nav-label ${currentPath === '/services/' ? 'nav-label--active' : ''}`}
+        >
+          Services
+        </a>
+      </li>
+
+      <!-- Residential dropdown -->
       <li class="nav-item nav-item--dropdown" data-dropdown="services">
         <button
           class={`nav-link nav-link--dropdown-trigger ${isServicesActive ? 'nav-link--active' : ''}`}
@@ -34,7 +42,7 @@ const isAreasActive = currentPath.startsWith('/service-areas');
           aria-haspopup="true"
           aria-expanded="false"
         >
-          Services
+          Residential
           <svg class="chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
             <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
@@ -67,7 +75,7 @@ const isAreasActive = currentPath.startsWith('/service-areas');
           </div>
           <div class="dropdown-footer">
             <a href="/services/" class="dropdown-all-link" role="menuitem">
-              View All Services &rarr;
+              All Residential Services &rarr;
             </a>
           </div>
         </div>
@@ -175,58 +183,6 @@ const isAreasActive = currentPath.startsWith('/service-areas');
         </ul>
       </li>
 
-      <!-- Service Areas dropdown -->
-      <li class="nav-item nav-item--dropdown" data-dropdown="areas">
-        <button
-          class={`nav-link nav-link--dropdown-trigger ${isAreasActive ? 'nav-link--active' : ''}`}
-          data-dropdown-toggle="areas"
-          aria-haspopup="true"
-          aria-expanded="false"
-        >
-          Service Areas
-          <svg class="chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
-            <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-
-        <div class="dropdown-panel dropdown-panel--areas" data-dropdown-panel="areas" role="menu">
-          <div class="dropdown-areas-grid">
-            {serviceAreas.map(a => (
-              <a
-                href={`/service-areas/${a.slug}/`}
-                class={`dropdown-area-link ${currentPath === `/service-areas/${a.slug}/` ? 'dropdown-area-link--active' : ''}`}
-                role="menuitem"
-              >
-                <span class="dropdown-area-city">{a.cityName}</span>
-                <span class="dropdown-area-county">{a.county} Co.</span>
-              </a>
-            ))}
-          </div>
-          <div class="dropdown-footer">
-            <a href="/service-areas/" class="dropdown-all-link" role="menuitem">
-              View All Service Areas &rarr;
-            </a>
-          </div>
-        </div>
-
-        <!-- Mobile sub-links -->
-        <ul class="mobile-sub-links" data-mobile-sub="areas" aria-label="Service area pages">
-          {serviceAreas.map(a => (
-            <li>
-              <a
-                href={`/service-areas/${a.slug}/`}
-                class={`mobile-sub-link ${currentPath === `/service-areas/${a.slug}/` ? 'mobile-sub-link--active' : ''}`}
-              >
-                {a.cityName}
-              </a>
-            </li>
-          ))}
-          <li>
-            <a href="/service-areas/" class="mobile-sub-link mobile-sub-link--all">All Areas &rarr;</a>
-          </li>
-        </ul>
-      </li>
-
       {otherLinks.map(link => (
         <li>
           <a
@@ -242,12 +198,12 @@ const isAreasActive = currentPath.startsWith('/service-areas');
     <!-- Phone and quote stay in the bar at every width, beside the menu toggle
          once the links collapse. -->
     <div class="nav-actions">
-      <a href="tel:+19289627535" class="nav-phone">
+      <a href="tel:+19289627535" class="nav-phone" aria-label="Call or text (928) 962-7535">
         <span class="nav-phone-label">Call or text</span>
         <span class="nav-phone-number">(928) 962-7535</span>
       </a>
-      <a href="/quote/" class="nav-cta" aria-label="Get a quote">
-        <span class="nav-cta-full">Get a quote</span><span class="nav-cta-short">Quote</span>
+      <a href="/quote/" class="nav-cta" aria-label="Request a quote">
+        <span class="nav-cta-full">Request a quote</span><span class="nav-cta-short">Quote</span>
       </a>
       <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -288,7 +244,7 @@ const isAreasActive = currentPath.startsWith('/service-areas');
 
     toggle?.addEventListener('click', () => {
       // Keep in step with the collapse breakpoint in this component's styles.
-      const NAV_COLLAPSE_PX = 1220;
+      const NAV_COLLAPSE_PX = 1120;
       const isMobile = window.innerWidth <= NAV_COLLAPSE_PX;
       if (isMobile) {
         const open = mobileSub?.classList.toggle('mobile-sub-links--open');
@@ -379,6 +335,27 @@ const isAreasActive = currentPath.startsWith('/service-areas');
     gap: 0.3rem;
   }
 
+  /* Bold "Services" heading, full white, with a rule after it so the two
+     dropdowns read as its children. */
+  .nav-label {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand-white);
+    padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+    margin-right: 0.15rem;
+    border-right: 1px solid rgba(255, 255, 255, 0.25);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+  }
+  .nav-label:hover,
+  .nav-label--active {
+    color: var(--color-brand-red);
+  }
+
   .nav-link--dropdown-trigger {
     background: none;
     border: none;
@@ -423,23 +400,11 @@ const isAreasActive = currentPath.startsWith('/service-areas');
     pointer-events: none;
   }
 
-  .dropdown-panel--areas {
-    min-width: 420px;
-    /* Shift left so it doesn't overflow the right edge */
-    left: auto;
-    right: -1rem;
-    transform: translateY(-6px);
-  }
-
   .nav-item--dropdown.dropdown--open .dropdown-panel {
     opacity: 1;
     visibility: visible;
     transform: translateX(-50%) translateY(0);
     pointer-events: auto;
-  }
-
-  .nav-item--dropdown.dropdown--open .dropdown-panel--areas {
-    transform: translateY(0);
   }
 
   /* Services dropdown body */
@@ -472,40 +437,6 @@ const isAreasActive = currentPath.startsWith('/service-areas');
     font-size: 0.72rem;
     color: rgba(255,255,255,0.45);
     line-height: 1.3;
-  }
-
-  /* Service Areas dropdown body */
-  .dropdown-areas-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 0.5rem 0;
-  }
-
-  .dropdown-area-link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    padding: 0.65rem 1.25rem;
-    transition: background-color 0.12s;
-    border-left: 3px solid transparent;
-    text-decoration: none;
-  }
-  .dropdown-area-link:hover,
-  .dropdown-area-link--active {
-    background-color: rgba(255,255,255,0.06);
-    border-left-color: var(--color-brand-red);
-  }
-  .dropdown-area-city {
-    font-family: var(--font-heading);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-brand-white);
-  }
-  .dropdown-area-county {
-    font-size: 0.68rem;
-    color: rgba(255,255,255,0.45);
   }
 
   .dropdown-popular {
@@ -645,9 +576,9 @@ const isAreasActive = currentPath.startsWith('/service-areas');
     background: var(--color-brand-white);
   }
 
-  /* Seven links plus the phone and quote no longer fit a 1200px bar much
+  /* The label, two dropdowns, two links, phone and quote stop fitting much
      below this width. NAV_COLLAPSE_PX in this component's script must match. */
-  @media (max-width: 1220px) {
+  @media (max-width: 1120px) {
     .nav-toggle {
       display: flex;
     }
@@ -678,6 +609,13 @@ const isAreasActive = currentPath.startsWith('/service-areas');
       padding: 0.75rem 0;
       width: 100%;
       justify-content: space-between;
+    }
+
+    .nav-label {
+      padding: 0.75rem 0 0.5rem;
+      margin: 0;
+      border-right: none;
+      width: 100%;
     }
 
     /* Hide desktop dropdown panels on mobile */
