@@ -19,7 +19,6 @@ const { Content } = await render(project);
 const typeLabels: Record<string, string> = {
   remodeling: 'Remodeling',
   restoration: 'Restoration',
-  'new-build': 'New Construction',
   repair: 'Repair',
 };
 
@@ -39,7 +38,6 @@ const projectURL = `${SITE}/projects/${project.id}/`;
 const serviceForType: Record<string, string> = {
   remodeling: 'remodeling',
   restoration: 'restoration',
-  'new-build': 'new-construction',
   repair: 'handyman',
 };
 const relatedServiceSlug = serviceForType[project.data.type];
