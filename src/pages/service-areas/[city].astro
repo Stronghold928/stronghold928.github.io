@@ -43,7 +43,6 @@ const countyLabel = area.county.includes('/') ? `${area.county} Counties` : `${a
 const services = [
   { title: 'Remodeling', desc: 'Kitchen, bathroom, whole-home, and room remodels.', href: '/services/remodeling/' },
   { title: 'Restoration', desc: 'Structural repair and restoration of older homes.', href: '/services/restoration/' },
-  { title: 'New Construction', desc: 'Custom single-family homes from foundation to keys.', href: '/services/new-construction/' },
   { title: 'Handyman', desc: 'Small jobs and fixes around the house, done right.', href: '/services/handyman/' },
   { title: 'Commercial', desc: 'Tenant improvement, build-out, and renovation for offices and retail.', href: '/commercial/' },
 ];
@@ -51,7 +50,7 @@ const services = [
 
 <Layout
   title={area.headline}
-  description={`Licensed general contractor in ${area.cityName}, AZ (${countyLabel}). Home remodeling, restoration, new construction, and handyman services.`}
+  description={`Licensed general contractor in ${area.cityName}, AZ (${countyLabel}). Home remodeling, restoration, repairs, and handyman services.`}
 >
   <section class="area-hero">
     <div class="area-hero-inner">
@@ -208,8 +207,8 @@ const services = [
     "@id": `https://builtstronghold.com/service-areas/${area.slug}/#service`,
     "name": `General contracting in ${area.cityName}, ${area.stateAbbr}`,
     // Every other Service on the site carries one; this route was the exception.
-    "description": `Licensed general contractor serving ${area.cityName}, ${area.stateAbbr} (${countyLabel}). Remodeling, restoration, new construction, handyman work, and commercial tenant improvement.`,
-    "serviceType": ["Residential remodeling", "Home restoration", "New home construction", "Handyman services", "Commercial tenant improvement", "Commercial renovation"],
+    "description": `Licensed general contractor serving ${area.cityName}, ${area.stateAbbr} (${countyLabel}). Remodeling, restoration, repairs, handyman work, and commercial tenant improvement.`,
+    "serviceType": ["Residential remodeling", "Home restoration", "Home repair", "Handyman services", "Commercial tenant improvement", "Commercial renovation"],
     "provider": { "@id": "https://builtstronghold.com/#organization" },
     "areaServed": {
       "@type": "City",

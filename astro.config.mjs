@@ -34,6 +34,12 @@ export default defineConfig({
     '/blog/kitchen-remodel-cost-flagstaff-az': '/news/kitchen-remodel-cost-flagstaff-az/',
     '/blog/northern-arizona-contractor-guide': '/news/northern-arizona-contractor-guide/',
 
+    // Residential new construction was dropped as a service in Dec 2026. The
+    // service page goes to the hub, and the one new-build case study goes to the
+    // portfolio index.
+    '/services/new-construction': '/services/',
+    '/projects/cedar-ridge-new-build': '/projects/',
+
     // The style quiz shipped under two earlier names before landing on /design/.
     '/style-selector': '/design/',
     '/design-wizard': '/design/',

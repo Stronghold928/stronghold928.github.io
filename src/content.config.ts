@@ -10,7 +10,7 @@ const projects = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      type: z.enum(['remodeling', 'restoration', 'new-build', 'repair']),
+      type: z.enum(['remodeling', 'restoration', 'repair']),
       location: z.string(),
       description: z.string(),
       completedDate: z.string(),

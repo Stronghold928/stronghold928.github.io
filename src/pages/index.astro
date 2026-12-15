@@ -17,7 +17,6 @@ const featured = allProjects
 const typeLabels: Record<string, string> = {
   remodeling: 'Remodeling',
   restoration: 'Restoration',
-  'new-build': 'New Build',
   repair: 'Repair',
 };
 ---
@@ -25,7 +24,7 @@ const typeLabels: Record<string, string> = {
 <Layout
   title="General Contractor in Flagstaff AZ | Stronghold Construction"
   bareTitle
-  description="Licensed general contractor in Flagstaff, AZ. Remodeling, restoration, new builds, and handyman work across northern Arizona. Itemized quotes, permits handled."
+  description="Licensed general contractor in Flagstaff, AZ. Remodeling, restoration, repairs, and handyman work across northern Arizona. Itemized quotes, permits handled."
 >
   <section class="hero">
     <div class="hero-panel">
@@ -37,7 +36,7 @@ const typeLabels: Record<string, string> = {
           One call.<br /><span class="hero-box">Built</span> right.
         </h1>
         <p class="hero-sub">
-          Remodels, repairs and new builds from a Flagstaff crew that answers the phone. Itemized quotes, permits handled.
+          Remodels, repairs and handyman work from a Flagstaff crew that answers the phone. Itemized quotes, permits handled.
         </p>
         <div class="hero-ctas">
           <a href="/quote/" class="hero-cta hero-cta--quote">
@@ -84,12 +83,12 @@ const typeLabels: Record<string, string> = {
       <h2 class="services-strip-title">General contracting services in Flagstaff and northern Arizona</h2>
       <div class="services-tiles">
         {[
-          { title: 'Remodeling', slug: 'remodeling', desc: 'A good remodel changes how your whole family lives. We make the process clear and the result worth it.' },
-          { title: 'Restoration', slug: 'restoration', desc: "Northern Arizona's older homes have real character. We help preserve it while fixing what needs fixing." },
-          { title: 'New Construction', slug: 'new-construction', desc: 'Building something new? We take it from foundation to front door, with no surprises along the way.' },
-          { title: 'Handyman', slug: 'handyman', desc: 'From a sticking door to a shelf that needs hanging, we handle the small jobs right the first time.' },
+          { title: 'Remodeling', href: '/services/remodeling/', desc: 'A good remodel changes how your whole family lives. We make the process clear and the result worth it.' },
+          { title: 'Restoration', href: '/services/restoration/', desc: "Northern Arizona's older homes have real character. We help preserve it while fixing what needs fixing." },
+          { title: 'Handyman', href: '/services/handyman/', desc: 'From a sticking door to a shelf that needs hanging, we handle the small jobs right the first time.' },
+          { title: 'Commercial', href: '/commercial/', desc: 'Tenant improvement, renovation, and facility repair for offices, retail, and restaurants.' },
         ].map(s => (
-          <a href={`/services/${s.slug}/`} class="service-tile">
+          <a href={s.href} class="service-tile">
             <h3 class="service-title">{s.title}</h3>
             <p class="service-desc">{s.desc}</p>
             <span class="service-arrow">&rarr;</span>

@@ -1,7 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import remodelingPhoto from '../assets/services/remodeling.webp';
 import restorationPhoto from '../assets/services/restoration.webp';
-import newConstructionPhoto from '../assets/services/new-construction.webp';
 import handymanPhoto from '../assets/services/handyman.webp';
 
 export interface ServiceStep {
@@ -97,37 +96,6 @@ export const services: Service[] = [
     ],
   },
   {
-    slug: 'new-construction',
-    label: 'New Construction',
-    tagline: 'From empty lot to front door.',
-    metaTitle: "New Home Construction in Flagstaff, AZ",
-    metaDescription:
-      "Ground-up single-family and multi-family builds across northern Arizona. Lot review, permitting, and construction at elevation, start to finish.",
-    hubSummary:
-      "Ground-up single-family and multi-family builds at elevation, from lot review and permitting through final inspection.",
-    description:
-      "We build single-family and multi-family homes across northern Arizona. Custom owner-occupied builds, small investment properties, spec homes. Every project gets the same attention to structure, envelope, and systems regardless of size.",
-    detail:
-      "We can work from your architect's drawings or connect you with designers we trust. Either way, we get involved early: reviewing plans for buildability, catching coordination problems before they become field problems, and putting together a schedule and budget that's actually accurate.",
-    photo: newConstructionPhoto,
-    photoAlt: 'New single-family home under blue sky',
-    steps: [
-      { n: '01', title: 'Pre-Construction Review', body: "We go through the plans, flag anything that needs attention, and put together the real schedule before breaking ground." },
-      { n: '02', title: 'Permitting', body: "We handle the permit application and manage the inspection schedule so you don't have to." },
-      { n: '03', title: 'Site Prep & Foundation', body: 'Excavation, form work, pour. The most important phase, done carefully.' },
-      { n: '04', title: 'Framing & Envelope', body: 'Structure, sheathing, windows, roofing. Once this is right, everything else goes in right.' },
-      { n: '05', title: 'Rough Systems', body: 'Plumbing, electrical, HVAC, insulation. All coordinated and inspected before drywall goes up.' },
-      { n: '06', title: 'Finish & Close Out', body: 'Trim, paint, fixtures, appliances, final inspections. Then we hand you the keys.' },
-    ],
-    faqs: [
-      { q: "Do you build custom homes in northern Arizona?", a: "Yes. We build single-family and multi-family homes across northern Arizona: Flagstaff, Williams, Winslow, Show Low, Chino Valley, and surrounding areas. Custom owner-occupied builds, spec homes, and small investment properties." },
-      { q: "Can I bring my own architect's plans?", a: "Absolutely. We work from your architect's drawings and get involved early to review for buildability, catch coordination issues before they become field problems, and put together an accurate schedule and budget." },
-      { q: "How long does it take to build a new home in Flagstaff?", a: "For a typical 2,000–3,000 sq ft single-family home, expect 8–14 months from groundbreaking to keys, depending on complexity, weather, and permit timing. We'll give you a realistic schedule in the pre-construction phase." },
-      { q: "Do you handle the permit and inspection process for new construction?", a: "Yes. We manage the permit application, municipal coordination, and the full inspection schedule. You don't have to navigate Coconino County building department timelines on your own." },
-      { q: "What does building in Flagstaff at elevation require?", a: "At 6,900 feet, Flagstaff building requires attention to snow load (up to 55 psf on roofs), freeze-thaw cycles, UV degradation of materials, and Arizona Energy Code compliance for insulation. We design and build to these requirements as a standard practice." },
-    ],
-  },
-  {
     slug: 'handyman',
     label: 'Handyman',
     tagline: 'No job too small to do right.',
@@ -191,7 +159,7 @@ export const landingPages: LandingPage[] = [
     label: 'Home Addition in Flagstaff, AZ',
     navLabel: 'Home Additions',
     blurb: 'Room additions, garage conversions, and square-footage expansions that match the existing house.',
-    parentService: 'new-construction',
+    parentService: 'remodeling',
   },
   {
     slug: 'deck-repair-flagstaff-az',
@@ -205,6 +173,6 @@ export const landingPages: LandingPage[] = [
     label: 'Pre-Approved ADUs in Flagstaff, AZ',
     navLabel: 'ADUs',
     blurb: "Detached backyard homes built from the City of Flagstaff's pre-approved model plans, permit to certificate of occupancy.",
-    parentService: 'new-construction',
+    parentService: 'remodeling',
   },
 ];
