@@ -4,12 +4,10 @@ import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import heroPhoto from '../assets/hero/mountain-modern-home.webp';
 import { googleProfile } from '../data/social';
-import { reviewData } from '../data/reviews';
+import { reviews } from '../data/reviews';
 import { services, landingPages } from '../data/services';
 import { serviceAreas } from '../data/service-areas';
 
-const { rating, count, reviews } = reviewData;
-const STAR = '\u2605';
 
 const allProjects = await getCollection('projects');
 const featured = allProjects
@@ -65,20 +63,13 @@ const typeLabels: Record<string, string> = {
     </div>
   </section>
 
-  <!-- Google reviews, copied by hand into src/data/reviews.ts. The
-       list is rendered twice so the
-       vertical scroll loops without a gap. Falls back to a profile link. -->
+  <!-- Client reviews, kept by hand in src/data/reviews.ts. The list is
+       rendered twice so the vertical scroll loops without a gap. -->
   <section class="reviews-strip" aria-labelledby="reviews-title">
     <div class="reviews-inner">
       <div class="reviews-summary">
-        <p class="reviews-eyebrow">Reviews from Google</p>
-        <h2 id="reviews-title" class="reviews-title">
-          {rating ? <><span class="reviews-score">{rating.toFixed(1)}</span> out of 5</> : 'What clients say'}
-        </h2>
-        {rating && (
-          <p class="reviews-stars" aria-hidden="true">{STAR.repeat(Math.round(rating))}<span>{STAR.repeat(5 - Math.round(rating))}</span></p>
-        )}
-        {count && <p class="reviews-count">Based on {count} Google review{count === 1 ? '' : 's'}</p>}
+        <p class="reviews-eyebrow">Client reviews</p>
+        <h2 id="reviews-title" class="reviews-title">What our clients say</h2>
         <div class="reviews-links">
           <a href={googleProfile.href} class="reviews-link" target="_blank" rel="noopener noreferrer">Read all on Google &rarr;</a>
           <a href={`${googleProfile.href}/review`} class="reviews-link reviews-link--ghost" target="_blank" rel="noopener noreferrer">Leave a review</a>
@@ -91,14 +82,8 @@ const typeLabels: Record<string, string> = {
               <ul class="reviews-list" aria-hidden={copy === 1 ? 'true' : undefined}>
                 {reviews.map(r => (
                   <li class="review-card">
-                    <p class="review-stars" aria-label={`${r.rating} out of 5 stars`}>{STAR.repeat(r.rating)}</p>
-                    <blockquote class="review-text">{r.text}</blockquote>
-                    <p class="review-meta">
-                      {r.authorUrl
-                        ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" tabindex={copy === 1 ? -1 : undefined}>{r.author}</a>
-                        : r.author}
-                      {r.when && <span> &middot; {r.when}</span>}
-                    </p>
+                    <blockquote class="review-text">&ldquo;{r.text}&rdquo;</blockquote>
+                    <p class="review-meta">{r.author}<span> &middot; {r.location}</span></p>
                   </li>
                 ))}
               </ul>
@@ -403,21 +388,6 @@ const typeLabels: Record<string, string> = {
     color: var(--color-brand-white);
     margin-bottom: 0.5rem;
   }
-  .reviews-score {
-    display: block;
-    font-size: 4.5rem;
-  }
-  .reviews-stars {
-    color: var(--color-brand-red);
-    font-size: 1.5rem;
-    letter-spacing: 0.1em;
-  }
-  .reviews-stars span { opacity: 0.3; }
-  .reviews-count {
-    font-size: 0.9rem;
-    opacity: 0.7;
-    margin-top: 0.25rem;
-  }
   .reviews-links {
     display: flex;
     flex-wrap: wrap;
@@ -467,19 +437,10 @@ const typeLabels: Record<string, string> = {
     padding: 1.25rem 1.5rem;
     margin-bottom: 1rem;
   }
-  .review-stars {
-    color: var(--color-brand-red);
-    letter-spacing: 0.1em;
-    margin-bottom: 0.5rem;
-  }
   .review-text {
     margin: 0;
     font-size: 0.98rem;
     line-height: 1.6;
-    display: -webkit-box;
-    -webkit-line-clamp: 6;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
   .review-meta {
     margin-top: 0.75rem;
@@ -488,7 +449,6 @@ const typeLabels: Record<string, string> = {
     font-size: 0.85rem;
     opacity: 0.75;
   }
-  .review-meta a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .review-meta span { font-weight: 400; }
 
   @media (prefers-reduced-motion: reduce) {
