@@ -4,11 +4,11 @@ import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import heroPhoto from '../assets/hero/mountain-modern-home.webp';
 import { googleProfile } from '../data/social';
-import { getReviews } from '../data/reviews';
+import { reviewData } from '../data/reviews';
 import { services, landingPages } from '../data/services';
 import { serviceAreas } from '../data/service-areas';
 
-const { rating, count, reviews } = await getReviews();
+const { rating, count, reviews } = reviewData;
 const STAR = '\u2605';
 
 const allProjects = await getCollection('projects');
@@ -65,8 +65,8 @@ const typeLabels: Record<string, string> = {
     </div>
   </section>
 
-  <!-- Google reviews, pulled at build time (src/data/reviews.ts). Google
-       allows at most 5 via the API; the list is rendered twice so the
+  <!-- Google reviews, copied by hand into src/data/reviews.ts. The
+       list is rendered twice so the
        vertical scroll loops without a gap. Falls back to a profile link. -->
   <section class="reviews-strip" aria-labelledby="reviews-title">
     <div class="reviews-inner">
