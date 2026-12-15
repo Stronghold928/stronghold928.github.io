@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import heroPhoto from '../assets/hero/mountain-modern-home.webp';
-import { googleProfile } from '../data/social';
 import { reviews } from '../data/reviews';
 import { services, landingPages } from '../data/services';
 import { serviceAreas } from '../data/service-areas';
@@ -71,8 +70,7 @@ const typeLabels: Record<string, string> = {
         <p class="reviews-eyebrow">Client reviews</p>
         <h2 id="reviews-title" class="reviews-title">What our clients say</h2>
         <div class="reviews-links">
-          <a href={googleProfile.href} class="reviews-link" target="_blank" rel="noopener noreferrer">Read all on Google &rarr;</a>
-          <a href={`${googleProfile.href}/review`} class="reviews-link reviews-link--ghost" target="_blank" rel="noopener noreferrer">Leave a review</a>
+          <a href="/quote/" class="reviews-link">Get a quote &rarr;</a>
         </div>
       </div>
       {reviews.length > 0 && (
@@ -402,9 +400,6 @@ const typeLabels: Record<string, string> = {
     background: var(--color-brand-red);
     color: var(--color-brand-white);
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
-  }
-  .reviews-link--ghost {
-    background: var(--color-dark-surface);
   }
   .reviews-link:hover,
   .reviews-link:focus-visible { filter: brightness(1.15); }
