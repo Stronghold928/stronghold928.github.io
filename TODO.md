@@ -71,8 +71,16 @@ descriptions on `src/pages/quote.astro` and `src/pages/service-areas/index.astro
 
 ## Nav breakpoint
 
-The top bar now carries eight items and collapses to the hamburger at 1080px.
-`NAV_COLLAPSE_PX` in `src/components/Nav.astro`'s script and the
-`@media (max-width: 1080px)` query in its styles must stay in step. Adding a
-ninth top-level item will need the bar rethought rather than the breakpoint
-raised again.
+The bar is: bold Services label, Residential and Commercial dropdowns,
+Projects, About, phone, and Request a quote. It collapses to the hamburger at
+1120px. `NAV_COLLAPSE_PX` in `src/components/Nav.astro`'s script and the
+`@media (max-width: 1120px)` query in its styles must stay in step. Service
+Areas, Design and Contact were dropped from the bar in Dec 2026 and are linked
+from the footer only.
+
+## Design tool on the homepage
+
+Design left the nav in Dec 2026. Derek wants it moved onto the main front page.
+The homepage has a small "Free Tool" callout (`.design-callout` in
+`src/pages/index.astro`) linking to `/design/`. Next step: promote it higher on
+the page or embed the start of the questionnaire there.
