@@ -62,8 +62,9 @@ const typeLabels: Record<string, string> = {
     </div>
   </section>
 
-  <!-- Client reviews, kept by hand in src/data/reviews.ts. The list is
-       rendered twice so the vertical scroll loops without a gap. -->
+  <!-- Client reviews, kept by hand in src/data/reviews.ts. All are rendered;
+       the inline script shows one at random on each visit. Without JS the
+       first review shows. -->
   <section class="reviews-strip" aria-labelledby="reviews-title">
     <div class="reviews-inner">
       <div class="reviews-summary">
@@ -74,21 +75,24 @@ const typeLabels: Record<string, string> = {
         </div>
       </div>
       {reviews.length > 0 && (
-        <div class="reviews-window">
-          <div class={`reviews-track${reviews.length > 1 ? ' reviews-track--loop' : ''}`} style={`--review-count: ${reviews.length}`}>
-            {(reviews.length > 1 ? [0, 1] : [0]).map(copy => (
-              <ul class="reviews-list" aria-hidden={copy === 1 ? 'true' : undefined}>
-                {reviews.map(r => (
-                  <li class="review-card">
-                    <blockquote class="review-text">&ldquo;{r.text}&rdquo;</blockquote>
-                    <p class="review-meta">{r.author}<span> &middot; {r.location}</span></p>
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
+        <div class="review-box" id="review-box">
+          {reviews.map((r, i) => (
+            <figure class="review-card" hidden={i !== 0}>
+              <blockquote class="review-text">&ldquo;{r.text}&rdquo;</blockquote>
+              <figcaption class="review-meta">{r.author}<span> &middot; {r.location}</span></figcaption>
+            </figure>
+          ))}
         </div>
       )}
+      <script is:inline>
+        (function () {
+          var box = document.getElementById('review-box');
+          if (!box) return;
+          var cards = box.querySelectorAll('.review-card');
+          var pick = Math.floor(Math.random() * cards.length);
+          for (var i = 0; i < cards.length; i++) cards[i].hidden = i !== pick;
+        })();
+      </script>
     </div>
   </section>
 
@@ -404,53 +408,26 @@ const typeLabels: Record<string, string> = {
   .reviews-link:hover,
   .reviews-link:focus-visible { filter: brightness(1.15); }
 
-  .reviews-window {
-    height: 340px;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
-    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
-  }
-  .reviews-track--loop {
-    animation: reviews-scroll calc(var(--review-count) * 9s) linear infinite;
-  }
-  .reviews-window:hover .reviews-track--loop,
-  .reviews-window:focus-within .reviews-track--loop {
-    animation-play-state: paused;
-  }
-  @keyframes reviews-scroll {
-    from { transform: translateY(0); }
-    to { transform: translateY(-50%); }
-  }
-  .reviews-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
   .review-card {
+    margin: 0;
     background: var(--color-dark-surface);
     border-left: 3px solid var(--color-brand-red);
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1rem;
+    padding: 2rem 2.25rem;
   }
+  .review-card[hidden] { display: none; }
   .review-text {
     margin: 0;
-    font-size: 0.98rem;
+    font-size: 1.15rem;
     line-height: 1.6;
   }
   .review-meta {
-    margin-top: 0.75rem;
+    margin-top: 1rem;
     font-family: var(--font-heading);
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     opacity: 0.75;
   }
   .review-meta span { font-weight: 400; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .reviews-track--loop { animation: none; }
-    .reviews-track--loop .reviews-list[aria-hidden] { display: none; }
-    .reviews-window { overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
-  }
 
   @media (max-width: 1100px) {
     .hero-headline { font-size: 4.25rem; }
@@ -463,7 +440,8 @@ const typeLabels: Record<string, string> = {
     .hero-cta { flex: 1 1 100%; min-width: 0; }
     .hero-photo { height: 320px; }
     .reviews-inner { grid-template-columns: 1fr; gap: 2rem; }
-    .reviews-window { height: 300px; }
+    .review-card { padding: 1.5rem; }
+    .review-text { font-size: 1.05rem; }
   }
 
   .btn-outline-dark {
