@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Daily rebuild so new Google reviews show up (13:00 UTC = 6 AM Arizona).
+  schedule:
+    - cron: '0 13 * * *'
 
 permissions:
   contents: read
@@ -38,6 +41,9 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          GOOGLE_PLACE_ID: ${{ vars.GOOGLE_PLACE_ID }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

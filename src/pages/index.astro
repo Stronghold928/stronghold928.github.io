@@ -3,10 +3,13 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import heroPhoto from '../assets/hero/mountain-modern-home.webp';
-import { allProfiles } from '../data/social';
-import { socialIcons, evenOddIcons } from '../data/social-icons';
+import { googleProfile } from '../data/social';
+import { getReviews } from '../data/reviews';
 import { services, landingPages } from '../data/services';
 import { serviceAreas } from '../data/service-areas';
+
+const { rating, count, reviews } = await getReviews();
+const STAR = '\u2605';
 
 const allProjects = await getCollection('projects');
 const featured = allProjects
@@ -62,19 +65,47 @@ const typeLabels: Record<string, string> = {
     </div>
   </section>
 
-  <!-- Off-site profiles as visible proof right under the hero. Same links and
-       rel="me" as the footer icons; see src/data/social.ts. -->
-  <section class="profiles-strip" aria-label="Stronghold Construction reviews and profiles">
-    <div class="profiles-strip-inner">
-      <p class="profiles-lead">Reviewed &amp;<br /><span>found on</span></p>
-      {allProfiles.map(p => (
-        <a href={p.href} class="profile-tile" target="_blank" rel="noopener noreferrer me">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-            <path d={socialIcons[p.label]} fill="currentColor" fill-rule={evenOddIcons.has(p.label) ? 'evenodd' : undefined} />
-          </svg>
-          {p.label.replace(' Reviews', '')}
-        </a>
-      ))}
+  <!-- Google reviews, pulled at build time (src/data/reviews.ts). Google
+       allows at most 5 via the API; the list is rendered twice so the
+       vertical scroll loops without a gap. Falls back to a profile link. -->
+  <section class="reviews-strip" aria-labelledby="reviews-title">
+    <div class="reviews-inner">
+      <div class="reviews-summary">
+        <p class="reviews-eyebrow">Reviews from Google</p>
+        <h2 id="reviews-title" class="reviews-title">
+          {rating ? <><span class="reviews-score">{rating.toFixed(1)}</span> out of 5</> : 'What clients say'}
+        </h2>
+        {rating && (
+          <p class="reviews-stars" aria-hidden="true">{STAR.repeat(Math.round(rating))}<span>{STAR.repeat(5 - Math.round(rating))}</span></p>
+        )}
+        {count && <p class="reviews-count">Based on {count} Google review{count === 1 ? '' : 's'}</p>}
+        <div class="reviews-links">
+          <a href={googleProfile.href} class="reviews-link" target="_blank" rel="noopener noreferrer">Read all on Google &rarr;</a>
+          <a href={`${googleProfile.href}/review`} class="reviews-link reviews-link--ghost" target="_blank" rel="noopener noreferrer">Leave a review</a>
+        </div>
+      </div>
+      {reviews.length > 0 && (
+        <div class="reviews-window">
+          <div class={`reviews-track${reviews.length > 1 ? ' reviews-track--loop' : ''}`} style={`--review-count: ${reviews.length}`}>
+            {(reviews.length > 1 ? [0, 1] : [0]).map(copy => (
+              <ul class="reviews-list" aria-hidden={copy === 1 ? 'true' : undefined}>
+                {reviews.map(r => (
+                  <li class="review-card">
+                    <p class="review-stars" aria-label={`${r.rating} out of 5 stars`}>{STAR.repeat(r.rating)}</p>
+                    <blockquote class="review-text">{r.text}</blockquote>
+                    <p class="review-meta">
+                      {r.authorUrl
+                        ? <a href={r.authorUrl} target="_blank" rel="noopener noreferrer" tabindex={copy === 1 ? -1 : undefined}>{r.author}</a>
+                        : r.author}
+                      {r.when && <span> &middot; {r.when}</span>}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   </section>
 
@@ -223,12 +254,15 @@ const typeLabels: Record<string, string> = {
     min-height: 560px;
     background: var(--color-dark);
     border-bottom: 3px solid var(--color-brand-red);
+    /* The panel and photo stay full-bleed; the text lines up with the
+       1200px container (plus 1.5rem gutter) used by every other section. */
+    container-type: inline-size;
   }
 
   .hero-panel {
     background: var(--color-sand);
     color: var(--color-text);
-    padding: 2.5rem 3rem 3rem;
+    padding: 2.5rem 3rem 3rem max(1.5rem, calc(50cqw - 600px));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -338,50 +372,129 @@ const typeLabels: Record<string, string> = {
     object-position: 45% 50%;
   }
 
-  /* ---- Profiles strip ---- */
-  .profiles-strip {
+  /* ---- Reviews strip ---- */
+  .reviews-strip {
     background: var(--color-dark);
-    padding: 2.5rem 1.5rem;
+    color: var(--color-brand-white);
+    padding: 3.5rem 1.5rem;
   }
-  .profiles-strip-inner {
+  .reviews-inner {
     max-width: 1200px;
     margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) 2fr;
+    gap: 3rem;
+    align-items: center;
+  }
+  .reviews-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #FF3B30;
+    margin-bottom: 0.75rem;
+  }
+  .reviews-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 2.25rem;
+    line-height: 1.05;
+    text-transform: uppercase;
+    color: var(--color-brand-white);
+    margin-bottom: 0.5rem;
+  }
+  .reviews-score {
+    display: block;
+    font-size: 4.5rem;
+  }
+  .reviews-stars {
+    color: var(--color-brand-red);
+    font-size: 1.5rem;
+    letter-spacing: 0.1em;
+  }
+  .reviews-stars span { opacity: 0.3; }
+  .reviews-count {
+    font-size: 0.9rem;
+    opacity: 0.7;
+    margin-top: 0.25rem;
+  }
+  .reviews-links {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    margin-top: 1.5rem;
   }
-  .profiles-lead {
-    background: var(--color-brand-gray);
-    color: var(--color-brand-black);
-    padding: 0.9rem 1.1rem;
-    min-width: 150px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    line-height: 1.3;
-    text-transform: uppercase;
-  }
-  .profiles-lead span {
-    color: var(--color-brand-red);
-  }
-  .profile-tile {
-    flex: 1 1 110px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.9rem;
-    background: var(--color-dark-surface);
-    color: var(--color-brand-white);
-    opacity: 0.8;
+  .reviews-link {
     font-family: var(--font-heading);
     font-weight: 700;
     font-size: 0.9rem;
-    transition: opacity 0.15s, color 0.15s;
+    padding: 0.7rem 1rem;
+    background: var(--color-brand-red);
+    color: var(--color-brand-white);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
   }
-  .profile-tile:hover,
-  .profile-tile:focus-visible {
-    opacity: 1;
+  .reviews-link--ghost {
+    background: var(--color-dark-surface);
+  }
+  .reviews-link:hover,
+  .reviews-link:focus-visible { filter: brightness(1.15); }
+
+  .reviews-window {
+    height: 340px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  }
+  .reviews-track--loop {
+    animation: reviews-scroll calc(var(--review-count) * 9s) linear infinite;
+  }
+  .reviews-window:hover .reviews-track--loop,
+  .reviews-window:focus-within .reviews-track--loop {
+    animation-play-state: paused;
+  }
+  @keyframes reviews-scroll {
+    from { transform: translateY(0); }
+    to { transform: translateY(-50%); }
+  }
+  .reviews-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .review-card {
+    background: var(--color-dark-surface);
+    border-left: 3px solid var(--color-brand-red);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .review-stars {
     color: var(--color-brand-red);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+  }
+  .review-text {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .review-meta {
+    margin-top: 0.75rem;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.85rem;
+    opacity: 0.75;
+  }
+  .review-meta a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .review-meta span { font-weight: 400; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reviews-track--loop { animation: none; }
+    .reviews-track--loop .reviews-list[aria-hidden] { display: none; }
+    .reviews-window { overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
   }
 
   @media (max-width: 1100px) {
@@ -390,11 +503,12 @@ const typeLabels: Record<string, string> = {
 
   @media (max-width: 900px) {
     .hero { grid-template-columns: 1fr; }
-    .hero-panel { padding: 2rem 1.25rem 2.5rem; }
+    .hero-panel { padding: 2rem 1.5rem 2.5rem; }
     .hero-headline { font-size: 3.6rem; }
     .hero-cta { flex: 1 1 100%; min-width: 0; }
     .hero-photo { height: 320px; }
-    .profiles-lead { flex: 1 1 100%; }
+    .reviews-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .reviews-window { height: 300px; }
   }
 
   .btn-outline-dark {
