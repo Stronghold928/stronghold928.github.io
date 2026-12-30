@@ -1,0 +1,472 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { Image } from 'astro:assets';
+import {
+  designStyles,
+  roomLabels,
+  styleImage,
+  stylePath,
+  type RoomId,
+} from '../../data/design-styles';
+
+export function getStaticPaths() {
+  return designStyles.map(style => ({ params: { style: style.id }, props: { style } }));
+}
+
+const { style } = Astro.props;
+
+// Same Formspree inbox as the quote form. The subject line and the hidden
+// "source" and "style" fields tell a guide request apart from a quote request.
+const FORMSPREE_URL = 'https://formspree.io/f/xpqvwrob';
+
+const article = style.id === 'organic' ? 'an' : 'a';
+const quoteHref = `/quote/?ref=design-${style.id}`;
+const rooms = Object.entries(style.rooms) as [RoomId, string][];
+const others = designStyles.filter(s => s.id !== style.id);
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://builtstronghold.com/' },
+    { '@type': 'ListItem', position: 2, name: 'Design', item: 'https://builtstronghold.com/design/' },
+    { '@type': 'ListItem', position: 3, name: style.name, item: `https://builtstronghold.com${stylePath(style.id)}` },
+  ],
+};
+---
+
+<Layout
+  title={`${style.name} Home Design Style`}
+  description={`${style.name} style for Flagstaff homes: the paint palette, the materials, what to skip, and what changes at 7,000 feet. Free ${style.guidePages}-page guide.`}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+
+  <section class="style-hero">
+    <div class="wrap style-hero-grid">
+      <div>
+        <p class="eyebrow" id="hero-eyebrow">Design Style</p>
+        <h1>{style.name}</h1>
+        <p class="tagline">{style.tagline}</p>
+        <p class="lede">{style.description}</p>
+        <div class="actions">
+          <a href="#guide" class="btn-primary">Get the Free Guide &darr;</a>
+          <a href={quoteHref} class="btn-outline">Request a Quote</a>
+        </div>
+        <p class="runner-up" id="runner-up" hidden>
+          Close second: <a id="runner-up-link" href="/design/"></a>
+        </p>
+      </div>
+      <Image
+        class="hero-img"
+        src={styleImage(style.id, 'livingroom')}
+        alt={style.rooms.livingroom ?? ''}
+        widths={[480, 800, 1100]}
+        sizes="(max-width: 860px) 100vw, 520px"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <p class="eyebrow">The Palette</p>
+      <h2>Five colors carry the whole house.</h2>
+      <ul class="palette">
+        {style.palette.map(c => (
+          <li>
+            <span class="chip-color" style={`background:${c.hex}`}></span>
+            <span class="color-role">{c.role}</span>
+            <strong>{c.name}</strong>
+            <span class="color-code">{c.code}</span>
+            <span class="color-use">{c.use}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="fineprint">Screens shift color. Sample every one on a large board in your own light before you order paint.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <p class="eyebrow">Style DNA</p>
+      <h2>What makes a home {style.name}.</h2>
+      <ol class="dna">
+        {style.dna.map((d, i) => (
+          <li>
+            <span class="num">0{i + 1}</span>
+            <h3>{d.title}</h3>
+            <p>{d.body}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="lists">
+        <div class="list list--yes">
+          <h3>Specify</h3>
+          <ul>{style.specify.map(x => <li>{x}</li>)}</ul>
+        </div>
+        <div class="list">
+          <h3>Skip</h3>
+          <ul>{style.skip.map(x => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <p class="eyebrow">Room by Room</p>
+      <h2>How it carries through the house.</h2>
+      <div class="gallery">
+        {rooms.map(([room, caption]) => (
+          <figure>
+            <Image
+              src={styleImage(style.id, room)}
+              alt={`${style.name} ${roomLabels[room].toLowerCase()}: ${caption}`}
+              widths={[320, 640]}
+              sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 290px"
+              loading="lazy"
+            />
+            <figcaption><strong>{roomLabels[room]}</strong>{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+      <p class="fineprint">Photos show the style direction. They are not Stronghold-built homes. Our own work is on the <a href="/projects/">projects page</a>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap fit-grid">
+      <div>
+        <p class="eyebrow">Is It Right for You?</p>
+        <h2>{style.name} fits if:</h2>
+        <ul class="fits">{style.fits.map(x => <li>{x}</li>)}</ul>
+        <div class="watch">
+          <h3>Our honest take</h3>
+          <p>{style.watchOut}</p>
+        </div>
+      </div>
+      <div>
+        <p class="eyebrow">At 7,000 Feet</p>
+        <h2>What changes in Flagstaff.</h2>
+        <dl class="altitude">
+          {style.altitude.map(a => (
+            <div><dt>{a.title}</dt><dd>{a.body}</dd></div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide" id="guide">
+    <div class="wrap guide-grid">
+      <div class="guide-cover">
+        <Image
+          src={styleImage(style.id, 'guide')}
+          alt={`Cover of the Stronghold ${style.name} Style Guide`}
+          widths={[300, 600]}
+          sizes="(max-width: 860px) 240px, 380px"
+          loading="lazy"
+        />
+      </div>
+      <div class="guide-body">
+        <p class="eyebrow">Free Guide</p>
+        <h2>Take the full {style.name} guide with you.</h2>
+        <p class="guide-lede">
+          {style.guidePages} pages covering the extended palette with brand matches, wood tones, cabinets, floors,
+          lighting, where to spend and where to save, and what holds up at altitude.
+        </p>
+
+        <form id="guide-form" action={FORMSPREE_URL} method="POST" class="guide-form" novalidate>
+          <input type="hidden" name="source" id="source-field" value="design-page" />
+          <input type="hidden" name="style" value={style.name} />
+          <input type="hidden" name="_subject" value={`Style guide lead: ${style.name}`} />
+          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+
+          <div class="row">
+            <div class="field">
+              <label for="name">Name <span class="req">*</span></label>
+              <input type="text" id="name" name="name" required autocomplete="name" placeholder="Jane Smith" />
+            </div>
+            <div class="field">
+              <label for="email">Email Address <span class="req">*</span></label>
+              <input type="email" id="email" name="email" required autocomplete="email" placeholder="jane@example.com" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="phone">Phone Number <span class="req">*</span></label>
+              <input type="tel" id="phone" name="phone" required autocomplete="tel" placeholder="(928) 555-0123" />
+            </div>
+            <div class="field">
+              <label for="city">City <span class="req">*</span></label>
+              <input type="text" id="city" name="city" required autocomplete="address-level2" placeholder="Flagstaff" />
+            </div>
+          </div>
+
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+          <button type="submit" class="btn-primary">Send Me the {style.name} Guide &rarr;</button>
+          <p class="form-note">
+            We email the guide to you within one business day, and we may call about your project. We never sell your
+            information. <a href="/privacy/">Privacy policy</a>.
+          </p>
+        </form>
+
+        <div id="guide-ready" class="guide-ready" tabindex="-1" hidden>
+          <h3>Your guide is on its way.</h3>
+          <p>We will email the {style.name} guide to <strong id="sent-to"></strong> within one business day. Need it sooner? Call or text <a href="tel:+19289627535">(928) 962-7535</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="close">
+    <div class="wrap close-inner">
+      <div>
+        <h2>Ready to build {article} {style.name} home?</h2>
+        <p>We walk the house with you, tell you honestly whether the style fits, and give you an itemized quote.</p>
+      </div>
+      <div class="actions">
+        <a href={quoteHref} class="btn-primary">Request a Quote &rarr;</a>
+        <a href="tel:+19289627535" class="btn-light">Call (928) 962-7535</a>
+      </div>
+    </div>
+  </section>
+
+  <nav class="others" aria-label="Other design styles">
+    <div class="wrap">
+      <p class="others-title">Not quite you?</p>
+      <ul>
+        {others.map(s => <li><a href={stylePath(s.id)}>{s.name}</a></li>)}
+        <li><a href="/design/#quiz" class="retake">Retake the quiz</a></li>
+      </ul>
+    </div>
+  </nav>
+</Layout>
+
+<script define:vars={{ styleNames: Object.fromEntries(designStyles.map(s => [s.id, s.name])) }}>
+  // The quiz sends people here with ?from=quiz and, when it was close, ?also=<style>.
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('from') === 'quiz') {
+    document.getElementById('hero-eyebrow').textContent = 'Your Style Match';
+    document.getElementById('source-field').value = 'design-quiz';
+  }
+  const also = params.get('also');
+  if (also && Object.hasOwn(styleNames, also)) {
+    const link = document.getElementById('runner-up-link');
+    link.textContent = styleNames[also];
+    link.href = `/design/${also}/`;
+    document.getElementById('runner-up').hidden = false;
+  }
+</script>
+
+<script>
+  const form = document.getElementById('guide-form') as HTMLFormElement;
+  const ready = document.getElementById('guide-ready') as HTMLElement;
+  const error = document.getElementById('form-error') as HTMLElement;
+  const FALLBACK = 'That did not go through. Try again, or call us at (928) 962-7535 and we will send it to you.';
+
+  function fail(msg: string, field?: string) {
+    error.textContent = msg;
+    error.hidden = false;
+    if (field) form.querySelector<HTMLInputElement>(`[name="${field}"]`)?.focus();
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    error.hidden = true;
+    const data = new FormData(form);
+    const email = form.elements.namedItem('email') as HTMLInputElement;
+    if (!String(data.get('name') ?? '').trim()) return fail('Please add your name.', 'name');
+    if (!email.value.trim() || !email.checkValidity()) return fail('Please add a valid email address.', 'email');
+    if (String(data.get('phone') ?? '').replace(/\D/g, '').length < 10) return fail('Please add a phone number with area code.', 'phone');
+    if (!String(data.get('city') ?? '').trim()) return fail('Please add your city.', 'city');
+
+    const btn = form.querySelector('button[type=submit]') as HTMLButtonElement;
+    btn.disabled = true;
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(String(res.status));
+      (document.getElementById('sent-to') as HTMLElement).textContent = email.value.trim();
+      form.hidden = true;
+      ready.hidden = false;
+      ready.focus();
+    } catch {
+      btn.disabled = false;
+      fail(FALLBACK);
+    }
+  });
+</script>
+
+<style>
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  .section, .band, .guide { padding: 5rem 1.5rem; }
+  .band { background: var(--color-surface); }
+  h2 { font-size: var(--font-size-h2); margin-bottom: 2rem; }
+  .eyebrow {
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-brand-red);
+    margin-bottom: 1rem;
+  }
+  .fineprint { margin-top: 1.5rem; font-size: 0.85rem; color: #5c5c58; }
+  .fineprint a, .form-note a { text-decoration: underline; }
+
+  /* Hero */
+  .style-hero { padding: 4rem 1.5rem 5rem; border-bottom: 2px solid var(--color-border); }
+  .style-hero-grid { display: grid; grid-template-columns: 1fr minmax(0, 520px); gap: 4rem; align-items: center; }
+  .style-hero h1 { font-size: var(--font-size-display); margin-bottom: 0.75rem; }
+  .tagline { font-family: var(--font-heading); font-size: 1.25rem; line-height: 1.4; color: var(--color-brand-red); margin-bottom: 1.5rem; }
+  .lede { font-size: 1.05rem; line-height: 1.7; max-width: 560px; margin-bottom: 2rem; }
+  .hero-img {
+    width: 100%;
+    aspect-ratio: 5 / 6;
+    object-fit: cover;
+    border: 2px solid var(--color-border);
+    box-shadow: 8px 8px 0 var(--color-border);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .runner-up { margin-top: 1.5rem; font-size: 0.95rem; }
+  .runner-up a { font-weight: 700; text-decoration: underline; }
+
+  /* Buttons */
+  .btn-primary, .btn-outline, .btn-light {
+    display: inline-block;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.875rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 0.875rem 1.75rem;
+    border: 2px solid var(--color-brand-red);
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--color-brand-red);
+    color: #fff;
+    box-shadow: 4px 4px 0 var(--color-dark);
+    transition: box-shadow 0.1s, transform 0.1s;
+  }
+  .btn-primary:hover { box-shadow: 2px 2px 0 var(--color-dark); transform: translate(2px, 2px); }
+  .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+  .btn-outline { border-color: var(--color-text); }
+  .btn-outline:hover { background: var(--color-text); color: #fff; }
+  .btn-light { border-color: #fff; color: #fff; }
+  .btn-light:hover { background: #fff; color: var(--color-dark); }
+
+  /* Palette */
+  .palette { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.25rem; }
+  .palette li { display: flex; flex-direction: column; font-size: 0.875rem; line-height: 1.45; }
+  .chip-color { height: 120px; border: 1px solid rgba(0, 0, 0, 0.12); margin-bottom: 0.75rem; }
+  .color-role {
+    font-family: var(--font-heading);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-brand-red);
+  }
+  .palette strong { font-family: var(--font-heading); font-size: 1rem; }
+  .color-code { color: #5c5c58; }
+  .color-use { margin-top: 0.35rem; }
+
+  /* DNA and lists */
+  .dna { list-style: none; padding: 0; margin: 0 0 3rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+  .num { display: block; font-family: var(--font-heading); font-size: 1.75rem; font-weight: 700; color: var(--color-brand-red); margin-bottom: 0.5rem; }
+  .dna h3 { font-size: 1.05rem; line-height: 1.25; margin-bottom: 0.5rem; }
+  .dna p { font-size: 0.925rem; }
+  .lists { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .list { border: 2px solid var(--color-border); padding: 1.75rem 2rem; }
+  .list--yes { border-color: var(--color-dark); }
+  .list h3 { font-size: 1.1rem; margin-bottom: 1rem; }
+  .list ul, .fits { list-style: none; padding: 0; margin: 0; }
+  .list li, .fits li { position: relative; padding: 0.35rem 0 0.35rem 1.5rem; font-size: 0.95rem; }
+  .list li::before { content: '\00d7'; position: absolute; left: 0; font-weight: 700; color: #5c5c58; }
+  .list--yes li::before, .fits li::before { content: '+'; position: absolute; left: 0; font-weight: 700; color: var(--color-brand-red); }
+
+  /* Gallery */
+  .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .gallery figure { margin: 0; background: #fff; border: 2px solid var(--color-border); }
+  .gallery img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .gallery figcaption { padding: 0.875rem 1rem; font-size: 0.85rem; line-height: 1.45; }
+  .gallery strong { display: block; font-family: var(--font-heading); font-size: 0.95rem; }
+
+  /* Fit and altitude */
+  .fit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+  .watch { margin-top: 1.75rem; background: var(--color-surface); border-left: 4px solid var(--color-brand-red); padding: 1.5rem; }
+  .watch h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+  .watch p, .altitude dd { font-size: 0.95rem; }
+  .altitude { margin: 0; }
+  .altitude div { padding: 1.1rem 0; border-top: 1px solid var(--color-border); }
+  .altitude dt { font-family: var(--font-heading); font-weight: 700; margin-bottom: 0.25rem; }
+  .altitude dd { margin: 0; }
+
+  /* Guide offer */
+  .guide { background: var(--color-sand); scroll-margin-top: 64px; }
+  .guide-grid { display: grid; grid-template-columns: 380px 1fr; gap: 4rem; align-items: center; }
+  .guide-cover img { width: 100%; height: auto; box-shadow: 10px 10px 0 var(--color-dark); }
+  .guide h2 { margin-bottom: 1rem; }
+  .guide-lede { max-width: 600px; margin-bottom: 2rem; }
+  .guide-form { display: flex; flex-direction: column; gap: 1.25rem; align-items: stretch; }
+  .guide-form .btn-primary { align-self: flex-start; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .field { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .field > label { display: block; font-family: var(--font-heading); font-size: 0.85rem; font-weight: 700; margin-bottom: 0.4rem; padding: 0; }
+  .req { color: var(--color-brand-red); }
+  .field > input {
+    width: 100%;
+    background: #fff;
+    border: 2px solid var(--color-border);
+    padding: 0.8rem 1rem;
+    font: inherit;
+    color: inherit;
+  }
+  .field > input:focus { outline: none; border-color: var(--color-brand-red); }
+  .form-error { color: #a30000; font-weight: 600; margin: 0; }
+  .form-note { font-size: 0.825rem; color: #4d4d49; margin: 0; max-width: 560px; }
+  .guide-ready { background: #fff; border-left: 4px solid var(--color-brand-red); padding: 2rem; outline: none; }
+  .guide-ready h3 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+  .guide-ready a { font-weight: 700; text-decoration: underline; }
+  /* The display rules above would otherwise beat the hidden attribute. */
+  [hidden] { display: none !important; }
+
+  /* Closing CTA */
+  .close { background: var(--color-dark); color: #fff; padding: 4rem 1.5rem; }
+  .close-inner { display: flex; justify-content: space-between; align-items: center; gap: 2.5rem; }
+  .close h2 { margin-bottom: 0.75rem; }
+  .close p { max-width: 560px; color: #d6d6d2; }
+  .close .btn-primary { box-shadow: none; }
+  .close .actions { flex-shrink: 0; }
+
+  .others { padding: 2rem 1.5rem; }
+  .others .wrap { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem 1.5rem; }
+  .others-title { font-family: var(--font-heading); font-weight: 700; }
+  .others ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; padding: 0; margin: 0; }
+  .others a { text-decoration: underline; }
+  .others a:hover, .retake { color: var(--color-brand-red); }
+
+  @media (max-width: 1000px) {
+    .gallery, .dna { grid-template-columns: 1fr 1fr; }
+    .close-inner { flex-direction: column; align-items: flex-start; }
+    .guide-grid { grid-template-columns: 280px 1fr; gap: 2.5rem; }
+  }
+  @media (max-width: 860px) {
+    .style-hero-grid, .fit-grid, .guide-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .guide-cover { max-width: 220px; }
+    .palette { grid-template-columns: 1fr; }
+    .palette li { display: grid; grid-template-columns: 72px 1fr; column-gap: 1rem; }
+    .chip-color { grid-row: 1 / span 4; height: 100%; min-height: 84px; margin: 0; }
+    .section, .band, .guide { padding: 3.5rem 1.25rem; }
+    .style-hero { padding: 2.5rem 1.25rem 3.5rem; }
+  }
+  @media (max-width: 560px) {
+    .dna, .lists, .row { grid-template-columns: 1fr; }
+    .gallery { gap: 0.75rem; }
+    .gallery figcaption { padding: 0.75rem; }
+    .actions, .actions a, .guide-form .btn-primary { width: 100%; }
+  }
+</style>
