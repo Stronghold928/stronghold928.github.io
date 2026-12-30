@@ -31,7 +31,8 @@ builtstronghold.com/
 ├── /                        # Landing page — hero, services, featured projects, CTA
 ├── /services                # Services breakdown (remodel, restore, new build, repair)
 ├── /projects                # Project showcase gallery
-├── /design                  # Style quiz → style reveal → quote CTA (public)
+├── /design                  # Seven-photo quiz across six styles (public)
+├── /design/[style]          # Landing page per style, ends in guide form + quote CTA
 ├── /about                   # Company story, values, team
 ├── /contact                 # General inquiries — name, email, message (lightweight)
 ├── /quote                   # Project quote intake — full project details, budget, timeline
@@ -74,7 +75,7 @@ The MVP is a fully styled public-facing marketing site with no portal functional
 - Project showcase (static, 3–5 sample projects from markdown)
 - About page
 - Contact page with functional form (Formspree or Netlify Forms — no backend needed)
-- Design page (`/design`) — 5-photo style quiz, style reveal, quote CTA (static)
+- Design (`/design`, `/design/[style]`) — 7-photo quiz, six style landing pages, free guide lead form, quote CTA (static)
 - Mobile responsive
 - Deployed to GitHub Pages
 
@@ -129,18 +130,18 @@ The MVP is a fully styled public-facing marketing site with no portal functional
 - [x] Project detail: highlights sidebar, prose body from markdown, gallery grid
 - [x] 5 sample projects with Unsplash representative photos
 
-#### Design Page (`/design`) ✓ — public style quiz with quote CTA
-- [x] Page renamed from `/style-selector` to `/design`; nav label changed from "Design Guide" to "Design"
-- [x] Hero section with value proposition: Style Clarity, Right Decision Order, Shared Vocabulary
-- [x] "How It Works" section (4 steps) placed between hero and quiz
-- [x] **Quiz:** 5-question all-photo quiz (weighted scoring) → Organic Modern, European Modern, or Transitional Modern
-  - Q1 Living rooms, Q2 Kitchens, Q3 Bathrooms, Q4 Bedrooms, Q5 Dining spaces
-- [x] **Reveal:** Style profile screen — name, tagline, 5 palette swatches, description, 4 Style DNA principles
-- [x] **Reveal CTA:** "Get a Quote →" links to `/contact?ref=design-quiz`; secondary "Retake Quiz" button
-- [x] Vanilla JS state machine — no framework, no storage needed, fully static
-- [x] Three style profiles: Organic Modern, European Modern, Transitional Modern
+#### Design (`/design` and `/design/[style]`) ✓ — six-style quiz with guide lead capture
+- [x] **Six styles:** Coastal, European, Mountain, Organic, Scandinavian, Transitional, matching the Stronghold Style Guide PDFs
+- [x] **Quiz:** 7 photo questions (exterior, living, kitchen, bath, bedroom, powder bath, laundry), six answers each, back button, tie-break question when styles tie
+- [x] **Landing page per style:** palette with paint codes, style DNA, specify/skip lists, room gallery, honest fit check, notes on building at 7,000 feet
+- [x] **Lead form:** name, email, phone and city, all required. The guide is emailed after the request; there is no download on the site
+- [x] **Closing CTA:** quote link with `?ref=design-<style>`, plus phone
+- [x] Six-style grid under the quiz for people who skip it
 
-#### Design Wizard (`/design-wizard`) — built, unlinked, ready for client portal
+#### Design Wizard (`/design-wizard`) — removed from the repo, `/design-wizard` redirects to `/design/`
+
+The notes below describe the old three-style wizard. Recover it from git history if Phase 2 needs it.
+
 - [x] 7-step material decision wizard (Flooring → Cabinetry → Countertops → Tile → Lighting → Paint → Decor)
   - Sticky header: style name, palette dots, "Step X of 7", 7 clickable step-dot nav
   - Each step: "Why This Comes First" box, 3 style-specific option cards (one tagged "Most Aligned"), Splurge vs. Save guidance
@@ -232,74 +233,17 @@ These are external URLs that load from Unsplash's CDN. When real project photos 
 2. Reference as `/images/projects/your-photo.jpg` in frontmatter
 3. Remove the Unsplash URLs
 
-### Style Selector Architecture (Phase 1 → rebuilt)
+### Design Quiz Architecture
 
-The style selector (`/style-selector`) is a fully static page driven by a client-side vanilla JavaScript state machine. No server, no database, no framework. The original 4-profile quiz was replaced with a full two-phase design wizard in a single session.
+- **All content lives in `src/data/design-styles.ts`.** The quiz, the landing pages, and the style grid read from it. Copy and hex values come from the Stronghold guides, so if a guide changes, change this file too.
+- **Quiz results are real pages.** The quiz sends people to `/design/<style>/?from=quiz`, with `&also=<style>` when there was a runner-up with two or more picks. Each style can be linked, shared, and indexed on its own.
+- **Scoring is counted once, at the end,** from one stored pick per question. The earlier version added points on every click, so double-clicks skewed results.
+- **Room captions are the alt text and the quiz answers.** They have to describe the actual photo. A missing photo or caption fails the build.
+- **Photos** are in `src/assets/design/<style>/<room>.webp`, taken from the licensed style library. They show style direction and the pages say they are not Stronghold-built homes. Derek confirmed on 2026-12-30 that the license covers website use and giving away the guides. `cover.webp` files are left over from the old reveal screen and are not built.
+- **The guide PDFs are not on the site or in this repo,** on purpose. A static site cannot lock a file, so anything in `public/` would be downloadable without the form. Each request has to be answered by emailing the PDF.
+- **Leads** go to the same Formspree form as `/quote`. Filter on the subject `Style guide lead: <Style>` or the `source` field (`design-quiz` or `design-page`).
 
-#### State machine
-
-All data (style profiles, quiz questions, wizard steps) is defined in Astro frontmatter as typed arrays and passed to the `<script>` block via `define:vars`. The script holds a `state` object:
-
-```javascript
-const state = {
-  quizStep: 1,
-  scores: { 'organic-modern': 0, 'european-modern': 0, 'transitional-modern': 0 },
-  selectedStyle: null,    // set after quiz, used throughout wizard + summary
-  wizardStep: 1,
-  wizardSelections: {},   // stepId → optionId
-  wizardLabels: {},       // stepId → human-readable option label (for summary)
-};
-```
-
-Four phases are managed via `showPhase(phase)` which toggles `display:none/block` on `#phase-quiz`, `#phase-reveal`, `#phase-wizard`, `#phase-summary`.
-
-#### Data structure
-
-**Style profiles** (`styles` array): id, name, tagline, description, palette (5 hex colors), paletteNames, dna (4 principles), guardrails (4 filter questions).
-
-**Quiz questions** (`quizQuestions` array): 5 questions, each with `type: 'text' | 'image'` and answers carrying a `weights` object mapping profile IDs to scores. Highest score after 5 questions wins.
-
-**Wizard steps** (`wizardSteps` array): 7 steps. Each has `id`, `title`, `subtitle`, `why` text, `splurge`/`save` guidance, and an `options` object keyed by style ID — each style gets 3 options with `id`, `label`, `desc`, and optional `tag: 'Most Aligned'`.
-
-#### Why wizard options are rendered in JavaScript, not Astro template
-
-Each wizard step has 3 options × 3 styles = 9 option cards per step, 63 total. Rendering all in static HTML (with CSS show/hide) would bloat the DOM. Instead, `renderWizardOptions(stepId, styleId)` injects only the 3 cards for the selected style via `innerHTML` at wizard-init time.
-
-**Consequence:** dynamically injected elements don't receive Astro's scoped CSS data attribute, so scoped styles don't apply. A `<style is:global>` block covers all classes used only in dynamic HTML (`.wizard-option-card`, `.wizard-dot`, `.palette-swatch`, `.summary-item`, `.guardrail-item`, etc.). Static-element styles remain in the normal scoped `<style>` block.
-
-#### `data-step` collision bug (fixed)
-
-Both quiz question blocks and wizard step blocks use `data-step="1"` through `data-step="5"`. The original `showQuizQuestion()` used `document.querySelector('[data-step="${step}"]')` which would match whichever came first in the DOM. Fixed by scoping to the quiz container:
-```javascript
-document.querySelector('#quiz-questions-container [data-step="${step}"]')
-```
-`showWizardStep()` was already scoped to `#wizard-steps-container` and was not affected.
-
-#### Three style profiles (replacing original four)
-
-| Profile ID | Name | Character |
-|---|---|---|
-| `organic-modern` | Organic Modern | Natural materials, light oak, texture-forward, earthy neutrals |
-| `european-modern` | European Modern | Collected/timeless, White Dove, unlacquered brass, arched details |
-| `transitional-modern` | Transitional Modern | Classic meets modern, bold contrast moments, Pale Oak + Wrought Iron |
-
-Source material: Content in code is original — style names are generic industry terms, decision order is generic design advice. PDFs are not committed to the repo.
-
-#### Style decision order (same across all three styles)
-
-The 7-step wizard follows the same sequence for all styles — this order is intentional and matches how professional designers sequence decisions (each step narrows what comes next):
-
-1. Flooring & Wood Tone — sets the tonal foundation; everything calibrates to it
-2. Cabinetry Style & Finish — drives paint, tile, hardware, and lighting direction
-3. Countertops — critical cohesion point between cabinetry and wall color
-4. Tile & Grout — easier once cabinetry and paint are locked; grout color matters as much as tile
-5. Lighting — statement fixtures must be chosen before rough-in/framing
-6. Paint & Wall Treatments — always chosen last, after hard finishes are decided
-7. Decor & Textiles — final layer, allowed to evolve over time
-
-**To add a 4th style:** add to the `styles` array, add weights for the new ID in quiz question answers, and add an `options[newStyleId]` block in each of the 7 wizard steps.
-
-**To add an 8th wizard step:** add to the `wizardSteps` array; update `TOTAL_WIZARD = 7` to `TOTAL_WIZARD = 8` in the script.
+**To add a seventh style:** add an entry to `designStyles` and its id to `StyleId`, add seven quiz-room photos plus `guide.webp` (the PDF cover).
 
 ### Contact Form (Phase 1)
 
@@ -385,6 +329,6 @@ Deployment: push to `main` → GitHub Actions builds → deploys to GitHub Pages
 ## Notes
 
 - Design page lives at `/design`. The old `/style-selector` URL is no longer active — update any external references.
-- `src/pages/design-wizard.astro` is built and complete but intentionally has no public nav entry or inbound links. It is reserved for the Phase 2 client portal.
+- `src/pages/design-wizard.astro` no longer exists in the repo. Rebuild or recover it from git history for the Phase 2 client portal.
 - All portal routes (Phase 2) must be auth-gated; no sensitive data exposed publicly.
 - The `completedDate` field in project frontmatter controls sort order. Format: `"YYYY-MM"`.
